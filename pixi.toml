@@ -32,9 +32,6 @@ mojo-compiler = "=1.3.0"
 mojo = "=1.3.0"
 libclang = "18.*"
 
-[target.linux-aarch64.dependencies]
-libllvm18 = { version = "18.1.8", build = "default_*_12" }
-
 [tasks]
 run-test = "mojo run -I ."
 build-test = "mojo build -I ."

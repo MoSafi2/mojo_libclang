@@ -56,7 +56,15 @@ jobs:
       - name: Diagnose ARM64 JIT parsing
         if: matrix.platform == 'linux-aarch64'
         run: |
-          pixi run --locked -e dev env LIBCLANG_DISABLE_CRASH_RECOVERY=1 mojo run -I . test/test_index.mojo
+          export PATH="$PWD/.pixi/envs/dev/bin:$PATH"
+          export CONDA_PREFIX="$PWD/.pixi/envs/dev"
+          export MODULAR_HOME="$CONDA_PREFIX/share/max"
+          for setting in LIBCLANG_NOTHREADS=1 LD_BIND_NOW=1 LD_PRELOAD="$CONDA_PREFIX/lib/libLLVM.so.18.1" LD_PRELOAD="$CONDA_PREFIX/lib/libclang.so"; do
+            echo "Testing $setting"
+            env "$setting" mojo run -I . test/test_index.mojo > /tmp/index-test.log 2>&1 || tail -5 /tmp/index-test.log
+            grep 'Summary' /tmp/index-test.log || true
+          done
+          LIBCLANG_DISABLE_CRASH_RECOVERY=1 gdb -batch -ex run -ex 'bt 25' --args mojo run -I . test/test_index.mojo
       - name: Test checked-in source
         run: pixi run --locked -e dev test
       - name: Verify deterministic generation twice
