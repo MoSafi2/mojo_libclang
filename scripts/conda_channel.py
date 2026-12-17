@@ -104,7 +104,7 @@ def main() -> None:
     manifest = args.output / "pixi.toml"
     lines = [
         '[workspace]', 'name = "clang-app"',
-        'channels = ["https://conda.modular.com/max-nightly", "conda-forge"]',
+        'channels = ["https://conda.modular.com/max", "conda-forge"]',
         'platforms = ["linux-64", "linux-aarch64", "osx-arm64"]',
         'requires-pixi = ">=0.80.0"',
     ]

@@ -44,6 +44,16 @@ def main() raises:
 pixi run mojo run main.mojo
 ```
 
+On Linux ARM64, the Mojo 1.3.0 JIT can crash when libclang parses a file.
+For `mojo run`, load LLVM 18 first in the Pixi environment.
+
+```bash
+pixi run bash -c 'LD_PRELOAD="$CONDA_PREFIX/lib/libLLVM.so.18.1${LD_PRELOAD:+:$LD_PRELOAD}" mojo run main.mojo'
+```
+
+The repository's test tasks handle this automatically. Compiled executables
+work without the preload.
+
 ## Compatibility
 
 Choose a source revision matching your compiler:
@@ -51,16 +61,17 @@ Choose a source revision matching your compiler:
 | Source | Mojo | Purpose |
 | --- | --- | --- |
 | `v0.2.0` / `codex/mojo-1.2` | `1.2.0` | Stable release / stable maintenance |
-| `v0.3.0-dev.20261031` / `master` | `1.3.0.dev2026103105` | Nightly prerelease / nightly development |
+| `v0.3.0-dev.20261031` | `1.3.0.dev2026103105` | Nightly prerelease |
+| `master` | `1.3.0` | Stable compiler, build from source |
 
-Nightly prerelease conda build 1 calls libclang directly,
-without a native shim. Its raw `clang._ffi` functions use actual C signatures
+Both 0.3.0 builds call libclang directly,
+without a native shim. Their raw `clang._ffi` functions use actual C signatures
 with by-value structs and callbacks; `clang.cindex` retains its public API.
 Raw fixed-array fields use numbered fields, such as `CXCursor.data_0` through
 `data_2`, to preserve their C layout and support by-value calls.
 Refresh the prerelease Pixi manifest and lockfile when upgrading from build 0.
 
-Both tracks use libclang 18. Rebuild compiled Mojo modules with the selected
+All tracks use libclang 18. Rebuild compiled Mojo modules with the selected
 toolchain; compiled packages are not interchangeable across compiler versions.
 The raw FFI and layout checks are regenerated with mojo-bindgen at
 `ad2ae77898a738ac88d7d4b9b4d87ca96e874790`.
@@ -102,6 +113,10 @@ Keep `pixi.toml` and the generated `pixi.lock` with your application. On deploym
 hosts, use `pixi install --locked` and run the executable with `pixi run`.
 
 ## Developing From Source
+
+For stable Mojo 1.3.0, build from source. Pixi installs Clang 18 headers in a
+separate `headers` environment when generation or tests need them. This keeps
+LLVM development libraries out of the Mojo compiler environment.
 
 Clone this repository and install the development environment:
 
@@ -187,3 +202,10 @@ Upload is explicit and only uploads existing `.conda` artifacts from
 ```bash
 PREFIX_CHANNEL=your-channel PREFIX_API_KEY=... pixi run -e package upload-recipe
 ```
+
+For the GitHub release, collect the three CI packages and run
+`pixi run --locked -e package python scripts/conda_channel.py --output dist/release dist/conda/*/*.conda`.
+Commit the resulting `dist/release/pixi.toml` as
+`packaging/consumers/v0.3.0/pixi.toml` before running the published consumer
+check. Publish the exact same manifest and packages with the channel archive
+and checksums under `v0.3.0`. Keep the nightly assets separate.

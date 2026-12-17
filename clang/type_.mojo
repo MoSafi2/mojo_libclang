@@ -96,7 +96,7 @@ from clang.printing_policy import PrintingPolicy
 from clang.state import TranslationUnitState
 
 from std.memory.alloc import unsafe_alloc
-from std.memory import ArcPointer, Pointer
+from std.memory import ArcPointer, OpaquePointer, Pointer
 
 
 @fieldwise_init

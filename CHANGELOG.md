@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 - Unreleased
+
+- Build the direct libclang 18 bindings with stable Mojo 1.3.0. Rebuild consumers with the same compiler.
+- Isolate Clang development headers to prevent LLVM library conflicts during generation and ABI tests.
+
 ## 0.3.0-dev.20261031 - 2026-10-31
 
 Shimless rebuild on 2026-11-01 (conda build 1):

@@ -47,7 +47,6 @@ from clang.translation_unit import TranslationUnit
 from std.collections import List
 from std.memory.alloc import unsafe_alloc
 from std.memory import Pointer, ArcPointer
-from std.memory.unsafe_pointer import unsafe_cast
 
 
 struct Index(Copyable, Movable, Writable):
@@ -184,14 +183,13 @@ struct Index(Copyable, Movable, Writable):
 
         var n = len(args)
         var c_strings = List[Pointer[c_char, MutUntrackedOrigin]]()
-        var argv_buf: Optional[
-            Pointer[
-                Pointer[c_char, ImmUntrackedOrigin],
-                MutUntrackedOrigin,
-            ]
-        ] = None
+        comptime Arg = Optional[Pointer[c_char, ImmUntrackedOrigin]]
+        var argv_buf: Optional[Pointer[Arg, MutUntrackedOrigin]] = None
+        var arg_ptr: Optional[Pointer[Arg, ImmUntrackedOrigin]] = None
         if n > 0:
-            var raw = unsafe_alloc[Pointer[c_char, ImmUntrackedOrigin]](n)
+            var raw = unsafe_alloc[Arg](n)
+            var args_view: Pointer[Arg, ImmUntrackedOrigin] = raw
+            arg_ptr = args_view
             argv_buf = raw
             for i in range(n):
                 var s = _alloc_c_string(args[i])
@@ -204,17 +202,6 @@ struct Index(Copyable, Movable, Writable):
         ]()
 
         var c_path = _borrow_c_string(path)
-        var arg_ptr: Optional[
-            Pointer[
-                Optional[Pointer[c_char, ImmUntrackedOrigin]],
-                ImmUntrackedOrigin,
-            ]
-        ] = unsafe_cast[
-            Type=Optional[Pointer[c_char, ImmUntrackedOrigin]],
-            origin=ImmUntrackedOrigin,
-        ](
-            argv_buf
-        )
         var arg_count = c_int(n)
         var unsaved_count = unsaved_arena.count()
         var unsaved_ptr = unsaved_arena.ptr()

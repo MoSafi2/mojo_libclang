@@ -146,7 +146,9 @@ def _borrow_c_string(
     mut text: String,
 ) -> Optional[Pointer[c_char, ImmOrigin(origin_of(text))]]:
     """Borrow a NUL-terminated C string while retaining the caller's owner."""
-    return Optional(text.as_c_string_span().ptr().unsafe_bitcast[c_char]())
+    # The span borrows the string's byte storage. Tie the borrow to its owner.
+    var ptr = text.as_c_string_span().ptr().unsafe_bitcast[c_char]()
+    return Optional(ptr.unsafe_origin_cast[ImmOrigin(origin_of(text))]())
 
 
 # ---------------------------------------------------------------------------
@@ -156,7 +158,7 @@ def _borrow_c_string(
 
 def _take_cxstring(raw: CXString) -> String:
     """Copy a returned CXString into Mojo storage and dispose its C resource."""
-    if case .Some(value) = _take_cxstring_optional(raw):
+    if case .some(value) = _take_cxstring_optional(raw):
         return value
     return String()
 
@@ -164,7 +166,7 @@ def _take_cxstring(raw: CXString) -> String:
 def _take_cxstring_optional(raw: CXString) -> Optional[String]:
     """Consume a CXString; distinguish a null sentinel from an empty string."""
     try:
-        if case .Some(ptr) = clang_getCString(raw):
+        if case .some(ptr) = clang_getCString(raw):
             return String(unsafe_from_utf8_ptr=ptr)
         return None
     finally:
@@ -250,7 +252,7 @@ struct UnsavedFileArena(Movable):
     def ptr(mut self) -> Optional[Pointer[CXUnsavedFile, origin_of(self)]]:
         """Borrow the rows and pin their owning C-string buffers through C use.
         """
-        if case .Some(slots) = self._slots:
+        if case .some(slots) = self._slots:
             return slots.unsafe_origin_cast[origin_of(self)]()
         return None
 
@@ -262,7 +264,7 @@ struct UnsavedFileArena(Movable):
             filename.unsafe_free()
         for contents in self._contents:
             contents.unsafe_free()
-        if case .Some(slots) = self._slots:
+        if case .some(slots) = self._slots:
             slots.unsafe_free()
 
 

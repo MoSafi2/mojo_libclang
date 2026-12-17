@@ -31,7 +31,7 @@ def main() -> None:
     if outer_prefix:
         env["PATH"] = os.pathsep.join(part for part in env["PATH"].split(os.pathsep) if not part.startswith(outer_prefix + os.sep))
     for name in (
-        "CONDA_PREFIX", "MODULAR_HOME", "PIXI_PROJECT_MANIFEST", "PIXI_PROJECT_ROOT",
+        "CONDA_PREFIX", "MODULAR_HOME", "PIXI_PROJECT_MANIFEST", "PIXI_WORKSPACE_MANIFEST", "PIXI_PROJECT_ROOT",
         "PIXI_ENVIRONMENT_NAME", "LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH", "MOJO_PKG_PATH",
         "MOJO_BINDGEN_LIBRARY_PATH", "MOJO_BINDGEN_CLANG_LIBRARY_PATH",
     ):
@@ -43,7 +43,7 @@ def main() -> None:
         if args.release_manifest:
             with urllib.request.urlopen(args.release_manifest, timeout=60) as response:
                 manifest = response.read().decode()
-            expected = Path(__file__).resolve().parents[1] / "packaging/consumers/v0.3.0-dev.20261031/pixi.toml"
+            expected = Path(__file__).resolve().parents[1] / f"packaging/consumers/v{version}/pixi.toml"
             if tomllib.loads(manifest) != tomllib.loads(expected.read_text()):
                 raise ValueError("Published manifest differs from the checked-in release manifest")
             machine = host_platform.machine()

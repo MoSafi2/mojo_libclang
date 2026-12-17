@@ -9,7 +9,7 @@ cmd=(
   --recipe "${recipe}"
   --output-dir "${output_dir}"
   --channel conda-forge
-  --channel https://conda.modular.com/max-nightly
+  --channel https://conda.modular.com/max
 )
 
 if [[ -n "${PREFIX_CHANNEL:-}" ]]; then
