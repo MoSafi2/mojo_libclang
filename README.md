@@ -13,10 +13,40 @@ High-level Mojo bindings for LLVM `libclang`.
 - Read diagnostics with formatted messages.
 - Query canonical types, pointee types, result types, fields, and declarations.
 
+## Install with Pixi
+
+[libclang_mojo v0.3.0](https://github.com/MoSafi2/mojo_libclang/releases/tag/v0.3.0)
+supports **Mojo 1.3.0** and **libclang 18** on Linux x86-64, Linux ARM64 and
+macOS ARM64. Install [Pixi](https://pixi.prefix.dev/latest/installation/) and
+run these commands in an empty project directory.
+
+```bash
+curl -fL -o pixi.toml \
+  https://github.com/MoSafi2/mojo_libclang/releases/download/v0.3.0/pixi.toml
+pixi install
+```
+
+Pixi selects the package for your platform, verifies its SHA-256 checksum and
+installs the matching compiler and libclang. Keep `pixi.toml` and `pixi.lock`
+with your application. Use `pixi install --locked` on other machines.
+
+## Compatibility
+
+Choose the manifest for your exact compiler version. Rebuild your application
+when switching compilers.
+
+| Mojo | Package | Pixi manifest |
+| --- | --- | --- |
+| `1.3.0` | Stable `v0.3.0` | [Download](https://github.com/MoSafi2/mojo_libclang/releases/download/v0.3.0/pixi.toml) |
+| `1.2.0` | `v0.2.0` | [Download](https://github.com/MoSafi2/mojo_libclang/releases/download/v0.2.0/pixi.toml) |
+| `1.3.0.dev2026103105` | Nightly `v0.3.0-dev.20261031` | [Download](https://github.com/MoSafi2/mojo_libclang/releases/download/v0.3.0-dev.20261031/pixi.toml) |
+
 ## Example
 
+Save the following files as `math_api.h` and `main.mojo` in your Pixi project.
+
 ```c
-//math_api.h
+// math_api.h
 typedef struct Point { int x; int y; } Point;
 int add(int a, int b);
 ```
@@ -40,9 +70,15 @@ def main() raises:
             print("typedef: ", cursor.spelling(), sep="")
 ```
 
+Build and run the example on any supported platform. It prints the typedef
+`Point` and function `add`.
+
 ```bash
-pixi run mojo run main.mojo
+pixi run mojo build main.mojo -o clang-tool
+pixi run ./clang-tool
 ```
+
+For JIT execution on Linux x86-64 or macOS ARM64, run `pixi run mojo run main.mojo`.
 
 On Linux ARM64, the Mojo 1.3.0 JIT can crash when libclang parses a file.
 For `mojo run`, load LLVM 18 first in the Pixi environment.
@@ -54,67 +90,10 @@ pixi run bash -c 'LD_PRELOAD="$CONDA_PREFIX/lib/libLLVM.so.18.1${LD_PRELOAD:+:$L
 The repository's test tasks handle this automatically. Compiled executables
 work without the preload.
 
-## Compatibility
-
-Choose a source revision matching your compiler:
-
-| Source | Mojo | Purpose |
-| --- | --- | --- |
-| `v0.2.0` / `codex/mojo-1.2` | `1.2.0` | Stable release / stable maintenance |
-| `v0.3.0-dev.20261031` | `1.3.0.dev2026103105` | Nightly prerelease |
-| `master` | `1.3.0` | Stable compiler, build from source |
-
-Both 0.3.0 builds call libclang directly,
-without a native shim. Their raw `clang._ffi` functions use actual C signatures
-with by-value structs and callbacks; `clang.cindex` retains its public API.
-Raw fixed-array fields use numbered fields, such as `CXCursor.data_0` through
-`data_2`, to preserve their C layout and support by-value calls.
-Refresh the prerelease Pixi manifest and lockfile when upgrading from build 0.
-
-All tracks use libclang 18. Rebuild compiled Mojo modules with the selected
-toolchain; compiled packages are not interchangeable across compiler versions.
-The raw FFI and layout checks are regenerated with mojo-bindgen at
-`ad2ae77898a738ac88d7d4b9b4d87ca96e874790`.
-
-## Install with Pixi
-
-The [v0.2.0 release](https://github.com/MoSafi2/mojo_libclang/releases/tag/v0.2.0)
-and the [nightly prerelease](https://github.com/MoSafi2/mojo_libclang/releases/tag/v0.3.0-dev.20261031)
-provide prebuilt packages for Linux x86-64, Linux ARM64, and macOS ARM64.
-Choose a manifest for your compiler:
-
-| Release | Mojo | Pixi manifest |
-| --- | --- | --- |
-| Stable `v0.2.0` | `1.2.0` | [Download](https://github.com/MoSafi2/mojo_libclang/releases/download/v0.2.0/pixi.toml) |
-| Prerelease `v0.3.0-dev.20261031` | `1.3.0.dev2026103105` | [Download](https://github.com/MoSafi2/mojo_libclang/releases/download/v0.3.0-dev.20261031/pixi.toml) |
-
-Pixi installs the matching compiler and libclang 18 automatically.
-
-With [Pixi](https://pixi.prefix.dev/latest/installation/) installed, run these
-commands in an empty application directory to install the stable release:
-
-```bash
-curl -fL -o pixi.toml \
-  https://github.com/MoSafi2/mojo_libclang/releases/download/v0.2.0/pixi.toml
-pixi install
-```
-
-For the nightly prerelease, download its manifest from the table instead.
-The manifest selects the package for your platform and verifies its checksum.
-Use `from clang.cindex import Index` in your application, as in the example
-above. Compile and run it with:
-
-```bash
-pixi run mojo build main.mojo -o clang-tool
-pixi run ./clang-tool
-```
-
-Keep `pixi.toml` and the generated `pixi.lock` with your application. On deployment
-hosts, use `pixi install --locked` and run the executable with `pixi run`.
-
 ## Developing From Source
 
-For stable Mojo 1.3.0, build from source. Pixi installs Clang 18 headers in a
+`master` targets Mojo 1.3.0. Use the `v0.3.0` tag to reproduce the stable release
+or `codex/mojo-1.2` for Mojo 1.2 maintenance. Pixi installs Clang 18 headers in a
 separate `headers` environment when generation or tests need them. This keeps
 LLVM development libraries out of the Mojo compiler environment.
 
@@ -165,6 +144,11 @@ add a deterministic patch.
 `pixi run --locked -e dev check-generated` regenerates twice and checks all
 generated source files for drift. CI also tests native Linux x86-64, Linux ARM64,
 and macOS ARM64, builds the package layout, and exercises an external consumer.
+
+The raw `clang._ffi` bindings call libclang directly with by-value structs
+and callbacks. Numbered fields such as `CXCursor.data_0` through `data_2`
+preserve the C layout of fixed arrays. The generator is pinned to mojo-bindgen
+revision `ad2ae77898a738ac88d7d4b9b4d87ca96e874790`.
 
 ## Packaging
 
