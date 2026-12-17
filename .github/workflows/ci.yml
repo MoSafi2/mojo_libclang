@@ -1,95 +1,33 @@
-name: Validate source release
-
-on:
-  push:
-    branches: [master, codex/mojo-1.2]
-  pull_request:
-  workflow_dispatch:
-    inputs:
-      release_url_check:
-        description: Verify the stable release download URLs on all platforms
-        type: boolean
-        default: false
-
+name: Publish verified libclang_mojo 0.3.0
+on: workflow_dispatch
 permissions:
-  contents: read
-
+  actions: read
+  contents: write
 jobs:
-  validate:
-    if: ${{ !inputs.release_url_check }}
-    name: ${{ matrix.platform }}
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: linux-64
-            runner: ubuntu-24.04
-            regeneration_args: ""
-          - platform: linux-aarch64
-            runner: ubuntu-24.04-arm
-            regeneration_args: --platform-local
-          - platform: osx-arm64
-            runner: macos-15
-            regeneration_args: --platform-local
+  publish:
+    if: github.ref == 'refs/heads/release/publish-0.3.0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 0
-      - uses: prefix-dev/setup-pixi@v0.9.4
+          ref: 6721d0ee4c50441e20eb9363d4117a0308c9e859
+          persist-credentials: false
+      - uses: actions/setup-python@v6
         with:
-          pixi-version: v0.87.0
-          cache: true
-          environments: dev
-      - name: Install locked toolchain
-        run: pixi install --locked -e dev
-      - name: Verify recipe source matches the runtime being tested
+          python-version: '3.14'
+      - name: Assemble verified artifacts from merged CI
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          pixi run --locked -e dev python - <<'PY'
-          import pathlib, re, subprocess
-          recipe = pathlib.Path("packaging/modular-community/libclang_mojo/recipe.yaml").read_text()
-          revision = re.search(r'^  rev: "([0-9a-f]{40})"$', recipe, re.M).group(1)
-          subprocess.run(["git", "diff", "--exit-code", revision, "HEAD", "--", "clang"], check=True)
-          print("Verified immutable package source:", revision)
-          PY
-      - name: Test checked-in source
-        run: pixi run --locked -e dev test
-      - name: Verify deterministic generation twice
-        run: pixi run --locked -e dev check-generated ${{ matrix.regeneration_args }}
-      - name: Build package layout
-        run: pixi run --locked -e dev build-package-layout
-      - name: Test external package consumer
-        run: pixi run --locked -e dev check-consumer
-      - name: Build stable conda package
-        run: pixi run --locked -e package build-recipe
-      - name: Install binary package and build a production consumer
-        shell: bash
+          set -euo pipefail
+          test "$(gh run view 50153138295 --json conclusion,headSha --jq '.conclusion+" "+.headSha')" = "success e219bc2ab792cdd4a6b86b6bcd821cb55c4c862c"
+          gh run download 50153138295 -D dist/merged
+          python3.14 scripts/conda_channel.py --output dist/release dist/merged/*/*.conda
+          cmp packaging/consumers/v0.3.0/pixi.toml dist/release/pixi.toml
+          (cd dist/release && sha256sum -c SHA256SUMS)
+      - name: Publish stable packages
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          packages=(dist/conda/${{ matrix.platform }}/libclang_mojo-0.3.0-mojo1_3_0_*_1.conda)
-          test "${#packages[@]}" -eq 1
-          pixi run --locked -e package check-conda-consumer "${packages[0]}"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: libclang_mojo-0.3.0-${{ matrix.platform }}
-          path: dist/conda/${{ matrix.platform }}/libclang_mojo-0.3.0-mojo1_3_0_*_1.conda
-          if-no-files-found: error
-
-  published-consumer:
-    if: ${{ inputs.release_url_check }}
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v5
-      - uses: prefix-dev/setup-pixi@v0.9.4
-        with:
-          pixi-version: v0.87.0
-          environments: package
-      - name: Verify published manifest, payload, checksum, and compiled consumer
-        run: >-
-          pixi run --locked -e package check-conda-consumer
-          --release-manifest https://github.com/MoSafi2/mojo_libclang/releases/download/v0.3.0/pixi.toml
+          gh release create v0.3.0 --verify-tag --title 'libclang_mojo 0.3.0 for Mojo 1.3.0' --notes 'Stable Mojo 1.3.0 bindings for libclang 18 on Linux x86-64, Linux ARM64 and macOS ARM64. Download [pixi.toml](https://github.com/MoSafi2/mojo_libclang/releases/download/v0.3.0/pixi.toml) into a new project and run `pixi install`. For source builds, check out `v0.3.0` and run `pixi run --locked -e dev check-consumer`. See the [Linux ARM64 JIT instructions](https://github.com/MoSafi2/mojo_libclang/blob/v0.3.0/README.md#example).' dist/release/*.conda dist/release/*.tar.gz dist/release/pixi.toml dist/release/SHA256SUMS
