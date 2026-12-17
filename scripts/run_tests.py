@@ -50,7 +50,8 @@ def main() -> int:
             label = f"{path.relative_to(root)} [{mode} {' '.join(flags)}]"
             print(f"\n== {label} ==", flush=True)
             binary = work / path.stem
-            cmd = ["mojo", mode, "-I", str(root), *flags, str(path)]
+            runner = ["bash", str(root / "scripts/mojo_run.sh")] if mode == "run" else ["mojo", "build"]
+            cmd = [*runner, "-I", str(root), *flags, str(path)]
             if mode == "build":
                 cmd.extend(["-o", str(binary)])
             result = subprocess.run(cmd, cwd=root, env=env)

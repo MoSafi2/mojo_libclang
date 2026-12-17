@@ -44,6 +44,16 @@ def main() raises:
 pixi run mojo run main.mojo
 ```
 
+On Linux ARM64, the Mojo 1.3.0 JIT can crash when libclang parses a file.
+For `mojo run`, load LLVM 18 first in the Pixi environment.
+
+```bash
+pixi run bash -c 'LD_PRELOAD="$CONDA_PREFIX/lib/libLLVM.so.18.1${LD_PRELOAD:+:$LD_PRELOAD}" mojo run main.mojo'
+```
+
+The repository's test tasks handle this automatically. Compiled executables
+work without the preload.
+
 ## Compatibility
 
 Choose a source revision matching your compiler:

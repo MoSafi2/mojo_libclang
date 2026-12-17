@@ -89,7 +89,7 @@ def main() -> None:
     if len(sys.argv) > 1:
         source = Path(sys.argv[1]).resolve(strict=True)
         subprocess.run(
-            ["mojo", "run", "-I", str(prefix / "lib" / "mojo"), str(source), *sys.argv[2:]],
+            ["bash", str(root / "scripts/mojo_run.sh"), "-I", str(prefix / "lib" / "mojo"), str(source), *sys.argv[2:]],
             cwd=source.parent, env=env, check=True,
         )
         return

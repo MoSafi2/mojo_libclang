@@ -33,7 +33,7 @@ mojo = "=1.3.0"
 libclang = "18.*"
 
 [tasks]
-run-test = "mojo run -I ."
+run-test = "bash scripts/mojo_run.sh -I ."
 build-test = "mojo build -I ."
 
 [feature.dev.dependencies]
