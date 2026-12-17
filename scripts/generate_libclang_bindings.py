@@ -143,6 +143,10 @@ def main() -> int:
         analysis.mojo_module,
         MojoIRPrintOptions(module_comment=True, emit_doc_comments=False),
     )
+    # The pinned generator assumes OpaquePointer is in the prelude.
+    mojo_source = mojo_source.replace(
+        "from std.ffi import ", "from std.memory import OpaquePointer\nfrom std.ffi import ", 1
+    )
     mojo_source = preserve_argument_origins(mojo_source)
     mojo_source = mojo_source.replace(str(primary), "clang-c/Index.h")
     layout_source = render_layout_test_module(

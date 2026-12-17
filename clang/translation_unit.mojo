@@ -77,7 +77,7 @@ from clang.diagnostic import Diagnostic, DiagnosticSet
 from clang.file_inclusion import FileInclusion
 
 from std.memory.alloc import unsafe_alloc
-from std.memory import ArcPointer, Pointer
+from std.memory import ArcPointer, OpaquePointer, Pointer
 
 
 @fieldwise_init

@@ -39,7 +39,7 @@ def main() -> int:
         oracle = work / ("oracle.dylib" if sys.platform == "darwin" else "oracle.so")
         subprocess.run([os.environ.get("CC", "cc"),
                         "-dynamiclib" if sys.platform == "darwin" else "-shared", "-fPIC",
-                        "-I" + str(Path(env["CONDA_PREFIX"]) / "include"),
+                        "-I" + env.get("LIBCLANG_HEADERS_DIR", str(Path(env["CONDA_PREFIX"]) / "include")),
                         str(root / "test/fixtures/abi_oracle.c"), "-o", str(oracle)], check=True)
         env["LIBCLANG_ABI_ORACLE"] = str(oracle)
         modes = ("run", "build") if options.mode == "both" else (options.mode,)

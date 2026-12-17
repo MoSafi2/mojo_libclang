@@ -4,6 +4,7 @@
 # library: libclang  link_name: clang
 # FFI mode: owned_dl_handle
 
+from std.memory import OpaquePointer
 from std.ffi import OwnedDLHandle, _Global, c_char, c_double, c_int, c_long, c_long_long, c_uint, c_ulong, c_ulong_long
 from std.sys.info import CompilationTarget, platform_map
 from std.os import abort, getenv

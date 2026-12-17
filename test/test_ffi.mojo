@@ -103,7 +103,9 @@ def _check(condition: Bool, message: String) raises:
 def _as_c_string(
     mut text: String,
 ) -> Optional[Pointer[c_char, ImmOrigin(origin_of(text))]]:
-    return Optional(text.as_c_string_span().ptr().unsafe_bitcast[c_char]())
+    # The span borrows the string's byte storage. Tie the borrow to its owner.
+    var ptr = text.as_c_string_span().ptr().unsafe_bitcast[c_char]()
+    return Optional(ptr.unsafe_origin_cast[ImmOrigin(origin_of(text))]())
 
 
 def _cxstring_zero() -> CXString:
