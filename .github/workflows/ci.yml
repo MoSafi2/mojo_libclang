@@ -53,6 +53,10 @@ jobs:
           subprocess.run(["git", "diff", "--exit-code", revision, "HEAD", "--", "clang"], check=True)
           print("Verified immutable package source:", revision)
           PY
+      - name: Diagnose ARM64 JIT parsing
+        if: matrix.platform == 'linux-aarch64'
+        run: |
+          pixi run --locked -e dev env LIBCLANG_DISABLE_CRASH_RECOVERY=1 mojo run -I . test/test_index.mojo
       - name: Test checked-in source
         run: pixi run --locked -e dev test
       - name: Verify deterministic generation twice
