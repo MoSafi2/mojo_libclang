@@ -197,3 +197,13 @@ PREFIX_CHANNEL=your-channel PREFIX_API_KEY=... pixi run -e package upload-recipe
 Merging a same-repository `release/vX.Y.Z` PR into `master` runs `.github/workflows/release.yml`. It validates all three
 native packages, publishes the tested files to GitHub Releases and Mojo Forge,
 and compiles fresh consumers from both sources. Keep nightly assets separate.
+
+### Compiler compatibility
+
+Daily jobs compile a fresh Forge consumer on each target, including an
+advisory nightly check. A new stable compiler can reuse the existing source
+package. Two consecutive compile or runtime failures after installation
+trigger a compatibility PR. Inspect the logs, fix the failure, regenerate
+the bindings and update the version and recipe revision before merging.
+The release workflow verifies the package against the listed compilers.
+Close a proposal to skip it or add the `snooze` label to pause reminders.

@@ -24,17 +24,11 @@ fi
 for package in "${packages[@]}"; do
     pixi upload prefix --channel mojo-forge --generate-attestation --skip-existing "$package"
 done
-# Indexing can lag behind upload. Verify each digest, including skipped uploads.
+# Forge caches repodata for 30 minutes. Verify the actual downloaded bytes.
+# The separate clean consumer jobs also exercise solver visibility.
 for platform in linux-64 linux-aarch64 osx-arm64; do
-    for attempt in {1..12}; do
-        if curl -fsSL "https://forge.mojolang.org/$platform/repodata.json" -o index.json &&
-            jq -r --arg name "$1" --arg version "${tag#v}" \
-              '.["packages.conda"] | to_entries[] | select(.value.name == $name and .value.version == $version) | "\(.value.sha256)  \(.key)"' index.json > records &&
-            [[ -s records ]]; then
-            break
-        fi
-        sleep 10
-    done
-    [[ $(wc -l <records) == 1 ]]
-    grep -Fx -f records SHA256SUMS
+    file="$1-${tag#v}-source_${platform//-/_}_1.conda"
+    curl -fsSL --retry 8 --retry-all-errors --retry-delay 10 \
+        "https://forge.mojolang.org/$platform/$file" -o verified.conda
+    cmp "$file" verified.conda
 done
