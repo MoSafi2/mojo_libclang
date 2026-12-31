@@ -43,6 +43,9 @@ def main() -> None:
         app.mkdir()
         machine = host_platform.machine()
         platform = "osx-arm64" if host_platform.system() == "Darwin" else ("linux-aarch64" if machine in ("aarch64", "arm64") else "linux-64")
+        candidate = os.environ.get("TEST_COMPILER")
+        if candidate == "nightly":
+            modular_channel = "https://conda.modular.com/max-nightly"
         if args.forge:
             (app / "pixi.toml").write_text(
                 '[workspace]\nname = "clang-forge"\n'
@@ -80,6 +83,10 @@ def main() -> None:
                 f'platforms = ["{platform}"]\n\n'
                 f'[dependencies]\nlibclang_mojo = "=={version}"\n'
             )
+        if candidate:
+            with (app / "pixi.toml").open("a") as manifest:
+                constraint = ">=1.3.0" if candidate == "nightly" else f"=={candidate}"
+                manifest.write(f'mojo-compiler = "{constraint}"\n')
         source = SOURCE.replace(
             '    print("External consumer passed:", info.libclang_mojo_version)',
             f'    assert_equal(info.libclang_mojo_version, "{version}")\n'
@@ -94,8 +101,17 @@ def main() -> None:
         subprocess.run(["pixi", "install"], cwd=app, env=env, check=True)
         if list((app / ".pixi/envs/default/lib").glob("*clang*shim*")):
             raise ValueError("Fresh consumer environment contains a native shim")
-        subprocess.run(["pixi", "run", "mojo", "build", "main.mojo", "-o", "clang-application"], cwd=app, env=env, check=True)
-        subprocess.run(["pixi", "run", "./clang-application"], cwd=app, env=env, check=True)
+        for attempt in range(2):
+            try:
+                subprocess.run(["pixi", "run", "--locked", "mojo", "build", "main.mojo", "-o", "clang-application"], cwd=app, env=env, check=True)
+                subprocess.run(["pixi", "run", "--locked", "./clang-application"], cwd=app, env=env, check=True)
+                break
+            except subprocess.CalledProcessError:
+                if not candidate or not args.forge:
+                    raise
+                if attempt:
+                    Path("consumer-failed").write_text(candidate)
+                    raise
 
 
 if __name__ == "__main__":

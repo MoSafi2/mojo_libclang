@@ -68,13 +68,15 @@ jobs:
       - name: Install source package and build a production consumer
         shell: bash
         run: |
-          packages=(dist/conda/${{ matrix.platform }}/libclang_mojo-0.3.1-source_*_1.conda)
+          packages=(dist/conda/${{ matrix.platform }}/libclang_mojo-*-source_*_1.conda)
           test "${#packages[@]}" -eq 1
-          pixi run --locked -e package check-conda-consumer "${packages[0]}"
+          for compiler in $(jq -r '.[]' .github/compilers.json); do
+            TEST_COMPILER="$compiler" pixi run --locked -e package check-conda-consumer "${packages[0]}"
+          done
       - uses: actions/upload-artifact@v4
         with:
-          name: libclang_mojo-0.3.1-${{ matrix.platform }}
-          path: dist/conda/${{ matrix.platform }}/libclang_mojo-0.3.1-source_*_1.conda
+          name: libclang_mojo-${{ matrix.platform }}
+          path: dist/conda/${{ matrix.platform }}/libclang_mojo-*-source_*_1.conda
           if-no-files-found: error
 
   published-consumer:
