@@ -1,6 +1,7 @@
 name: Validate source release
 
 on:
+  workflow_call:
   push:
     branches: [master, codex/mojo-1.2]
   pull_request:
@@ -66,13 +67,13 @@ jobs:
       - name: Install binary package and build a production consumer
         shell: bash
         run: |
-          packages=(dist/conda/${{ matrix.platform }}/libclang_mojo-0.3.0-mojo1_3_0_*_1.conda)
+          packages=(dist/conda/${{ matrix.platform }}/libclang_mojo-0.3.1-mojo1_3_0_*_1.conda)
           test "${#packages[@]}" -eq 1
           pixi run --locked -e package check-conda-consumer "${packages[0]}"
       - uses: actions/upload-artifact@v4
         with:
-          name: libclang_mojo-0.3.0-${{ matrix.platform }}
-          path: dist/conda/${{ matrix.platform }}/libclang_mojo-0.3.0-mojo1_3_0_*_1.conda
+          name: libclang_mojo-0.3.1-${{ matrix.platform }}
+          path: dist/conda/${{ matrix.platform }}/libclang_mojo-0.3.1-mojo1_3_0_*_1.conda
           if-no-files-found: error
 
   published-consumer:
@@ -92,4 +93,4 @@ jobs:
       - name: Verify published manifest, payload, checksum, and compiled consumer
         run: >-
           pixi run --locked -e package check-conda-consumer
-          --release-manifest https://github.com/MoSafi2/mojo_libclang/releases/download/v0.3.0/pixi.toml
+          --release-manifest https://github.com/MoSafi2/mojo_libclang/releases/download/v0.3.1/pixi.toml

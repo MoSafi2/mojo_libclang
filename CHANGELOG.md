@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.3.0 - Unreleased
+## 0.3.1
+
+- Publish the same tested Mojo 1.3.0 packages to Mojo Forge and GitHub Releases for Linux x86-64, Linux ARM64 and macOS ARM64.
+
+## 0.3.0
 
 - Build the direct libclang 18 bindings with stable Mojo 1.3.0. Rebuild consumers with the same compiler.
 - Isolate Clang development headers to prevent LLVM library conflicts during generation and ABI tests.

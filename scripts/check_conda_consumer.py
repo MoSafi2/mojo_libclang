@@ -19,9 +19,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("package", type=Path, nargs="?")
     parser.add_argument("--release-manifest", help="Verify the published Pixi manifest and its native package URL")
+    parser.add_argument("--forge", action="store_true", help="Resolve the release by name from Mojo Forge")
     args = parser.parse_args()
-    if bool(args.package) == bool(args.release_manifest):
-        parser.error("Supply either a package file or --release-manifest URL")
+    if sum(map(bool, (args.package, args.release_manifest, args.forge))) != 1:
+        parser.error("Supply one package file, --forge or --release-manifest URL")
     config = tomllib.loads((Path(__file__).resolve().parents[1] / "pixi.toml").read_text())
     version = config["package"]["version"]
     compiler = config["dependencies"]["mojo"]
@@ -40,15 +41,24 @@ def main() -> None:
         root = Path(temporary)
         app = root / "application"
         app.mkdir()
-        if args.release_manifest:
+        machine = host_platform.machine()
+        platform = "osx-arm64" if host_platform.system() == "Darwin" else ("linux-aarch64" if machine in ("aarch64", "arm64") else "linux-64")
+        if args.forge:
+            (app / "pixi.toml").write_text(
+                '[workspace]\nname = "clang-forge"\n'
+                f'channels = ["https://forge.mojolang.org", "{modular_channel}", "conda-forge"]\n'
+                f'platforms = ["{platform}"]\n[dependencies]\nlibclang_mojo = "=={version}"\n'
+            )
+        elif args.release_manifest:
             with urllib.request.urlopen(args.release_manifest, timeout=60) as response:
                 manifest = response.read().decode()
             expected = Path(__file__).resolve().parents[1] / f"packaging/consumers/v{version}/pixi.toml"
-            if tomllib.loads(manifest) != tomllib.loads(expected.read_text()):
+            if expected.exists() and tomllib.loads(manifest) != tomllib.loads(expected.read_text()):
                 raise ValueError("Published manifest differs from the checked-in release manifest")
-            machine = host_platform.machine()
-            platform = "osx-arm64" if host_platform.system() == "Darwin" else ("linux-aarch64" if machine in ("aarch64", "arm64") else "linux-64")
             dependency = tomllib.loads(manifest)["target"][platform]["dependencies"]["libclang_mojo"]
+            filename = f"libclang_mojo-{version}-mojo1_3_0_{platform.replace('-', '_')}_1.conda"
+            if dependency["url"] != args.release_manifest.rsplit("/", 1)[0] + "/" + filename:
+                raise ValueError("Unexpected release package URL")
             with urllib.request.urlopen(dependency["url"], timeout=60) as response:
                 data = response.read()
             if hashlib.sha256(data).hexdigest() != dependency["sha256"]:

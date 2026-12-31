@@ -15,14 +15,21 @@ High-level Mojo bindings for LLVM `libclang`.
 
 ## Install with Pixi
 
-[libclang_mojo v0.3.0](https://github.com/MoSafi2/mojo_libclang/releases/tag/v0.3.0)
+[libclang_mojo v0.3.1](https://github.com/MoSafi2/mojo_libclang/releases/tag/v0.3.1)
 supports **Mojo 1.3.0** and **libclang 18** on Linux x86-64, Linux ARM64 and
 macOS ARM64. Install [Pixi](https://pixi.prefix.dev/latest/installation/) and
-run these commands in an empty project directory.
+install from Mojo Forge in a new project.
+
+```bash
+pixi init -c https://forge.mojolang.org -c https://conda.modular.com/max -c conda-forge
+pixi add libclang_mojo==0.3.1
+```
+
+Alternatively, download the checksum-pinned GitHub manifest in an empty directory.
 
 ```bash
 curl -fL -o pixi.toml \
-  https://github.com/MoSafi2/mojo_libclang/releases/download/v0.3.0/pixi.toml
+  https://github.com/MoSafi2/mojo_libclang/releases/download/v0.3.1/pixi.toml
 pixi install
 ```
 
@@ -37,7 +44,7 @@ when switching compilers.
 
 | Mojo | Package | Pixi manifest |
 | --- | --- | --- |
-| `1.3.0` | Stable `v0.3.0` | [Download](https://github.com/MoSafi2/mojo_libclang/releases/download/v0.3.0/pixi.toml) |
+| `1.3.0` | Stable `v0.3.1` | [Download](https://github.com/MoSafi2/mojo_libclang/releases/download/v0.3.1/pixi.toml) |
 | `1.2.0` | `v0.2.0` | [Download](https://github.com/MoSafi2/mojo_libclang/releases/download/v0.2.0/pixi.toml) |
 | `1.3.0.dev2026103105` | Nightly `v0.3.0-dev.20261031` | [Download](https://github.com/MoSafi2/mojo_libclang/releases/download/v0.3.0-dev.20261031/pixi.toml) |
 
@@ -92,7 +99,7 @@ work without the preload.
 
 ## Developing From Source
 
-`master` targets Mojo 1.3.0. Use the `v0.3.0` tag to reproduce the stable release
+`master` targets Mojo 1.3.0. Use the `v0.3.1` tag to reproduce the stable release
 or `codex/mojo-1.2` for Mojo 1.2 maintenance. Pixi installs Clang 18 headers in a
 separate `headers` environment when generation or tests need them. This keeps
 LLVM development libraries out of the Mojo compiler environment.
@@ -187,9 +194,6 @@ Upload is explicit and only uploads existing `.conda` artifacts from
 PREFIX_CHANNEL=your-channel PREFIX_API_KEY=... pixi run -e package upload-recipe
 ```
 
-For the GitHub release, collect the three CI packages and run
-`pixi run --locked -e package python scripts/conda_channel.py --output dist/release dist/conda/*/*.conda`.
-Commit the resulting `dist/release/pixi.toml` as
-`packaging/consumers/v0.3.0/pixi.toml` before running the published consumer
-check. Publish the exact same manifest and packages with the channel archive
-and checksums under `v0.3.0`. Keep the nightly assets separate.
+A stable version tag runs `.github/workflows/release.yml`. It validates all three
+native packages, publishes the tested files to GitHub Releases and Mojo Forge,
+and compiles fresh consumers from both sources. Keep nightly assets separate.
