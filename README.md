@@ -194,6 +194,6 @@ Upload is explicit and only uploads existing `.conda` artifacts from
 PREFIX_CHANNEL=your-channel PREFIX_API_KEY=... pixi run -e package upload-recipe
 ```
 
-A stable version tag runs `.github/workflows/release.yml`. It validates all three
+Merging a same-repository `release/vX.Y.Z` PR into `master` runs `.github/workflows/release.yml`. It validates all three
 native packages, publishes the tested files to GitHub Releases and Mojo Forge,
 and compiles fresh consumers from both sources. Keep nightly assets separate.
