@@ -13,17 +13,19 @@ High-level Mojo bindings for LLVM `libclang`.
 - Read diagnostics with formatted messages.
 - Query canonical types, pointee types, result types, fields, and declarations.
 
-## Install with Pixi
+## Install from Mojo Forge
 
-[libclang_mojo v0.3.1](https://github.com/MoSafi2/mojo_libclang/releases/tag/v0.3.1)
-requires **Mojo 1.3.0 or later** and **libclang 18** on Linux x86-64, Linux ARM64 and
-macOS ARM64. Install [Pixi](https://pixi.prefix.dev/latest/installation/) and
-install from Mojo Forge in a new project.
+In an existing Mojo project, add the channel once and install the package.
 
 ```bash
-pixi init -c https://forge.mojolang.org -c https://conda.modular.com/max -c conda-forge
-pixi add libclang_mojo==0.3.1
+pixi workspace channel prepend https://prefix.dev/mojo-forge
+pixi add libclang_mojo
 ```
+
+For a new project, run `pixi init -c https://conda.modular.com/max -c conda-forge`
+in an empty directory first. Use [Pixi](https://pixi.prefix.dev/latest/installation/)
+0.87 or later. The package requires Mojo 1.3.0 or later and installs libclang 18
+on Linux x86-64, Linux ARM64 and Apple Silicon macOS.
 
 Alternatively, download the checksum-pinned GitHub manifest in an empty directory.
 
