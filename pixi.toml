@@ -19,17 +19,17 @@ path = "clang"
 
 [package.host-dependencies]
 libclang = "18.*"
-mojo-compiler = "=1.3.0"
+mojo-compiler = ">=1.3.0"
 
 [package.build-dependencies]
-mojo-compiler = "=1.3.0"
+mojo-compiler = ">=1.3.0"
 
 [package.run-dependencies]
 libclang = "18.*"
-mojo-compiler = "=1.3.0"
+mojo-compiler = ">=1.3.0"
 
 [dependencies]
-mojo = "=1.3.0"
+mojo = ">=1.3.0"
 libclang = "18.*"
 
 [tasks]
