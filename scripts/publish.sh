@@ -2,7 +2,7 @@
 # Publish only the files validated by the native jobs for this tag.
 set -euo pipefail
 cd dist/release
-tag=${GITHUB_REF_NAME:?}
+tag=${RELEASE_TAG:?}
 [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
 sha256sum -c SHA256SUMS
 packages=("$1-${tag#v}-"*.conda)

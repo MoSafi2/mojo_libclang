@@ -1,8 +1,9 @@
 name: Release
 
 on:
-  push:
-    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  pull_request:
+    branches: [master]
+    types: [closed]
 
 permissions:
   contents: read
@@ -11,6 +12,10 @@ concurrency: release-${{ github.ref }}
 
 jobs:
   checks:
+    if: >-
+      github.event.pull_request.merged &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.head_ref, 'release/v')
     uses: ./.github/workflows/ci.yml
 
   publish:
@@ -31,12 +36,19 @@ jobs:
       - name: Assemble verified release
         run: |
           version=$(awk -F'"' '/^version =/ {print $2; exit}' pixi.toml)
-          test "$GITHUB_REF_NAME" = "v$version"
+          test "$GITHUB_HEAD_REF" = "release/v$version"
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.merge_commit_sha }}"
+          echo "RELEASE_TAG=v$version" >> "$GITHUB_ENV"
           pixi run --locked -e package python scripts/conda_channel.py --output dist/release packages/*/*.conda
       - name: Publish identical packages to GitHub and Mojo Forge
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bash scripts/publish.sh libclang_mojo
+        run: |
+          if ! gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq .object.sha > tag-sha; then
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$RELEASE_TAG" -f sha="$GITHUB_SHA" --jq .object.sha > tag-sha
+          fi
+          test "$(cat tag-sha)" = "$GITHUB_SHA"
+          bash scripts/publish.sh libclang_mojo
 
   verify:
     needs: publish
@@ -52,5 +64,5 @@ jobs:
           run-install: false
       - name: Compile fresh GitHub and Forge consumers
         run: |
-          pixi run --locked -e package check-conda-consumer --release-manifest "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/pixi.toml"
+          pixi run --locked -e package check-conda-consumer --release-manifest "https://github.com/$GITHUB_REPOSITORY/releases/download/${GITHUB_HEAD_REF#release/}/pixi.toml"
           pixi run --locked -e package check-conda-consumer --forge
