@@ -74,5 +74,5 @@ def main() raises:
     var info = version_info()
     assert_true(info.runtime_clang_version.byte_length() > 0)
     assert_equal(info.libclang_mojo_version, "0.3.1")
-    assert_equal(info.mojo_compiler_constraint, "=1.3.0")
+    assert_equal(info.mojo_compiler_constraint, ">=1.3.0")
     print("Shimless package consumer passed:", info.libclang_mojo_version)

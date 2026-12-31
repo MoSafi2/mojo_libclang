@@ -16,7 +16,7 @@ High-level Mojo bindings for LLVM `libclang`.
 ## Install with Pixi
 
 [libclang_mojo v0.3.1](https://github.com/MoSafi2/mojo_libclang/releases/tag/v0.3.1)
-supports **Mojo 1.3.0** and **libclang 18** on Linux x86-64, Linux ARM64 and
+requires **Mojo 1.3.0 or later** and **libclang 18** on Linux x86-64, Linux ARM64 and
 macOS ARM64. Install [Pixi](https://pixi.prefix.dev/latest/installation/) and
 install from Mojo Forge in a new project.
 
@@ -39,12 +39,12 @@ with your application. Use `pixi install --locked` on other machines.
 
 ## Compatibility
 
-Choose the manifest for your exact compiler version. Rebuild your application
+Version 0.3.1 ships Mojo source so your compiler builds the module. Rebuild your application
 when switching compilers.
 
 | Mojo | Package | Pixi manifest |
 | --- | --- | --- |
-| `1.3.0` | Stable `v0.3.1` | [Download](https://github.com/MoSafi2/mojo_libclang/releases/download/v0.3.1/pixi.toml) |
+| `>=1.3.0` | Stable `v0.3.1` | [Download](https://github.com/MoSafi2/mojo_libclang/releases/download/v0.3.1/pixi.toml) |
 | `1.2.0` | `v0.2.0` | [Download](https://github.com/MoSafi2/mojo_libclang/releases/download/v0.2.0/pixi.toml) |
 | `1.3.0.dev2026103105` | Nightly `v0.3.0-dev.20261031` | [Download](https://github.com/MoSafi2/mojo_libclang/releases/download/v0.3.0-dev.20261031/pixi.toml) |
 
@@ -99,7 +99,7 @@ work without the preload.
 
 ## Developing From Source
 
-`master` targets Mojo 1.3.0. Use the `v0.3.1` tag to reproduce the stable release
+`master` requires Mojo 1.3.0 or later. Use the `v0.3.1` tag to reproduce the stable release
 or `codex/mojo-1.2` for Mojo 1.2 maintenance. Pixi installs Clang 18 headers in a
 separate `headers` environment when generation or tests need them. This keeps
 LLVM development libraries out of the Mojo compiler environment.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the compiled package from outside the repository."""
+"""Exercise the installed module from outside the repository."""
 
 import os
 from pathlib import Path

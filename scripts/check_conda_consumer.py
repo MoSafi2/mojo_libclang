@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install only the binary package and build/run a production-style consumer."""
+"""Install only the source package and build/run a production-style consumer."""
 
 import argparse
 import os
@@ -25,7 +25,7 @@ def main() -> None:
         parser.error("Supply one package file, --forge or --release-manifest URL")
     config = tomllib.loads((Path(__file__).resolve().parents[1] / "pixi.toml").read_text())
     version = config["package"]["version"]
-    compiler = config["dependencies"]["mojo"]
+    compiler = config["package"]["run-dependencies"]["mojo-compiler"]
     modular_channel = next(channel for channel in config["workspace"]["channels"] if channel.startswith("https://conda.modular.com/"))
     env = os.environ.copy()
     outer_prefix = env.get("CONDA_PREFIX")
@@ -56,7 +56,7 @@ def main() -> None:
             if expected.exists() and tomllib.loads(manifest) != tomllib.loads(expected.read_text()):
                 raise ValueError("Published manifest differs from the checked-in release manifest")
             dependency = tomllib.loads(manifest)["target"][platform]["dependencies"]["libclang_mojo"]
-            filename = f"libclang_mojo-{version}-mojo1_3_0_{platform.replace('-', '_')}_1.conda"
+            filename = f"libclang_mojo-{version}-source_{platform.replace('-', '_')}_1.conda"
             if dependency["url"] != args.release_manifest.rsplit("/", 1)[0] + "/" + filename:
                 raise ValueError("Unexpected release package URL")
             with urllib.request.urlopen(dependency["url"], timeout=60) as response:

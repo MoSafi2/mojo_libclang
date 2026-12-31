@@ -38,8 +38,8 @@ def validate_payload(path: Path) -> None:
             raise ValueError(f"Expected one package archive: {path}")
         with tarfile.open(fileobj=io.BytesIO(zstd.decompress(archive.read(members[0])))) as payload:
             names = payload.getnames()
-    if "lib/mojo/clang.mojoc" not in names:
-        raise ValueError("Compiled clang module missing from package")
+    if "lib/mojo/clang/__init__.mojo" not in names or "lib/mojo/clang.mojoc" in names:
+        raise ValueError("Expected a source-only clang module")
     if any("shim" in name.lower() for name in names):
         raise ValueError("Native shim found in package payload")
     record = package_record(path)

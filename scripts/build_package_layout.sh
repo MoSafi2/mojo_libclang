@@ -7,4 +7,9 @@ if compgen -G "${prefix}/lib/*clang*shim*" >/dev/null; then
   echo "error: stale shim in package prefix; choose a fresh output prefix" >&2
   exit 1
 fi
-mojo precompile clang -o "${prefix}/lib/mojo/clang.mojoc"
+if [[ -f "$prefix/lib/mojo/clang.mojoc" ]]; then
+  echo "Use a fresh prefix without the previous precompiled clang module" >&2
+  exit 1
+fi
+mkdir -p "$prefix/lib/mojo/clang"
+cp clang/*.mojo "$prefix/lib/mojo/clang/"

@@ -2,6 +2,8 @@
 
 ## 0.3.1
 
+- Install the clang module as source so consumers can use Mojo 1.3.0 or later.
+
 - Publish the same tested Mojo 1.3.0 packages to Mojo Forge and GitHub Releases for Linux x86-64, Linux ARM64 and macOS ARM64.
 
 ## 0.3.0
